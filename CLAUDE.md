@@ -45,3 +45,19 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+## Project Context
+FIAE-Schulprojekt "Werkzeug- und Messgeräteverwaltung" (Elektro Taunus GmbH). Rollen: Monteur (Smartphone), Lager (Tablet), Prüftechnik/Büro (PC). MVP, ~30 h – keine Extra-Features.
+Stack: Laravel, Blade + Tailwind (Breeze), PostgreSQL, PHPUnit. Server später Debian 13 (PHP 8.4, PostgreSQL 17).
+
+## Conventions
+- Rollen: Enum App\Enums\UserRole (monteur, lager, pruefer, admin), Spalte users.role, nie mass-assignable.
+- Status als Backed Enums in app/Enums, DB-Spalte string.
+- Business-Logik in app/Services mit DB::transaction(); Validierung in FormRequests; Rechte in Policies.
+- Blade-Komponenten in resources/views/components. Kein Repository-Pattern.
+- Ausgeführte Migrations nie ändern.
+
+## Workflow
+- Direkt umsetzen, keine langen Erklärungen, keine Rückfragen außer bei echten Unklarheiten.
+- Am Ende nur: Liste geänderter Dateien + Ergebnis der ausgeführten Befehle, kurz, auf Russisch.
+- Keine git commits.

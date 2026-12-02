@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Category;
 use App\Models\Device;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Device>
@@ -92,6 +93,7 @@ class DeviceFactory extends Factory
             'inspection_interval_months' => null,
             'next_inspection_due' => null,
             'notes' => null,
+            'qr_token' => (string) Str::uuid(),
         ];
     }
 }

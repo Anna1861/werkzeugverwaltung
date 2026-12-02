@@ -6,7 +6,7 @@
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-2">
             {{-- Offene Anfragen --}}
-            <section>
+            <section id="anfragen" class="scroll-mt-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-3">Offene Anfragen ({{ $requested->count() }})</h3>
                 @forelse ($requested as $loan)
                     <article class="bg-white shadow-sm rounded-lg p-5 mb-4 space-y-3">
@@ -44,7 +44,7 @@
             </section>
 
             {{-- Ausgeliehene Geräte --}}
-            <section>
+            <section id="ausgeliehen" class="scroll-mt-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-3">Ausgeliehene Geräte ({{ $issued->count() }})</h3>
                 @forelse ($issued as $loan)
                     <article @class([

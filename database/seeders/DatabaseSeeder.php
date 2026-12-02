@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CategorySeeder::class,
             DeviceSeeder::class,
+            InspectionSeeder::class,
+            LoanHistorySeeder::class,
         ]);
     }
 }

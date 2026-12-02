@@ -121,6 +121,8 @@
                 </div>
             </section>
 
+            @include('devices._inspections')
+
             {{-- Defektmeldungen --}}
             <section class="bg-white shadow-sm rounded-lg p-6 lg:col-span-3">
                 <h3 class="font-semibold text-gray-900 mb-4">Defektmeldungen</h3>

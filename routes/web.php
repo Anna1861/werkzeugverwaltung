@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DefectReportController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MyDevicesController;
@@ -14,9 +16,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -38,6 +38,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:pruefer,admin')->group(function () {
         Route::get('defekte', [DefectReportController::class, 'index'])->name('defects.index');
         Route::patch('defects/{defectReport}/status', [DefectReportController::class, 'updateStatus'])->name('defects.update-status');
+
+        // Prüfungen
+        Route::get('pruefungen', [InspectionController::class, 'index'])->name('inspections.index');
+        Route::post('devices/{device}/inspections', [InspectionController::class, 'store'])->name('inspections.store');
     });
 
     // Ausleihe (Monteur)

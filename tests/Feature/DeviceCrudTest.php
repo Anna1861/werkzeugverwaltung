@@ -123,8 +123,14 @@ class DeviceCrudTest extends TestCase
     public function test_search_and_filters_narrow_results(): void
     {
         $user = $this->userWithRole(UserRole::Lager);
-        $fluke = Device::factory()->create(['inventory_number' => 'ET-1001', 'name' => 'Fluke 117 Digitalmultimeter', 'manufacturer' => 'Fluke']);
-        $hilti = Device::factory()->create(['inventory_number' => 'ET-1002', 'name' => 'Hilti TE 30 Kombihammer', 'manufacturer' => 'Hilti']);
+        $fluke = Device::factory()->create([
+            'inventory_number' => 'ET-1001', 'name' => 'Fluke 117 Digitalmultimeter', 'manufacturer' => 'Fluke',
+            'category_id' => Category::factory()->create(['name' => 'Messgeräte'])->id,
+        ]);
+        $hilti = Device::factory()->create([
+            'inventory_number' => 'ET-1002', 'name' => 'Hilti TE 30 Kombihammer', 'manufacturer' => 'Hilti',
+            'category_id' => Category::factory()->create(['name' => 'Elektrowerkzeuge'])->id,
+        ]);
 
         $this->actingAs($user)->get(route('devices.index', ['search' => 'fluke']))
             ->assertOk()

@@ -33,6 +33,11 @@
                             Defekte
                         </x-nav-link>
                     @endcan
+                    @can('viewAny', App\Models\Inspection::class)
+                        <x-nav-link :href="route('inspections.index')" :active="request()->routeIs('inspections.*')">
+                            Prüffristen
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -104,6 +109,11 @@
             @can('viewAny', App\Models\DefectReport::class)
                 <x-responsive-nav-link :href="route('defects.index')" :active="request()->routeIs('defects.*')">
                     Defekte
+                </x-responsive-nav-link>
+            @endcan
+            @can('viewAny', App\Models\Inspection::class)
+                <x-responsive-nav-link :href="route('inspections.index')" :active="request()->routeIs('inspections.*')">
+                    Prüffristen
                 </x-responsive-nav-link>
             @endcan
         </div>

@@ -76,6 +76,23 @@ class Device extends Model
     }
 
     /**
+     * Prüfpflichtige, nicht ausgemusterte Geräte in einem Fristfenster:
+     * 'ueberfaellig' (vor heute), 'bald' (heute bis +30 Tage), sonst alle.
+     *
+     * @param  Builder<Device>  $query
+     */
+    public function scopeInspectionWindow(Builder $query, string $window = 'alle'): void
+    {
+        $query
+            ->where('requires_inspection', true)
+            ->where('status', '!=', DeviceStatus::Ausgemustert)
+            ->when($window === 'ueberfaellig', fn (Builder $q) => $q->whereDate('next_inspection_due', '<', today()))
+            ->when($window === 'bald', fn (Builder $q) => $q
+                ->whereDate('next_inspection_due', '>=', today())
+                ->whereDate('next_inspection_due', '<=', today()->addDays(30)));
+    }
+
+    /**
      * Prüffrist-Zustand: 'overdue' (überfällig), 'due_soon' (heute bis +30 Tage),
      * 'ok' oder null (nicht prüfpflichtig / kein Datum).
      */
@@ -124,5 +141,21 @@ class Device extends Model
     public function defectReports(): HasMany
     {
         return $this->hasMany(DefectReport::class);
+    }
+
+    /**
+     * @return HasMany<Inspection, $this>
+     */
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(Inspection::class);
+    }
+
+    /**
+     * @return HasOne<Inspection, $this>
+     */
+    public function latestInspection(): HasOne
+    {
+        return $this->hasOne(Inspection::class)->latestOfMany(['inspected_at', 'id']);
     }
 }

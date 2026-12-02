@@ -71,6 +71,7 @@ class DeviceController extends Controller
         return view('devices.show', [
             'device' => $device,
             'qrSvg' => $qr->forDevice($device),
+            'inspections' => $device->inspections()->with('inspector')->latest('inspected_at')->latest('id')->get(),
             'defects' => $device->defectReports()
                 ->with(['reporter', 'resolver'])
                 ->orderByRaw("CASE WHEN status = 'erledigt' THEN 1 ELSE 0 END")

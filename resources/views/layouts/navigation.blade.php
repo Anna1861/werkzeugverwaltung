@@ -28,6 +28,11 @@
                             Lager
                         </x-nav-link>
                     @endif
+                    @can('viewAny', App\Models\DefectReport::class)
+                        <x-nav-link :href="route('defects.index')" :active="request()->routeIs('defects.*')">
+                            Defekte
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -96,6 +101,11 @@
                     Lager
                 </x-responsive-nav-link>
             @endif
+            @can('viewAny', App\Models\DefectReport::class)
+                <x-responsive-nav-link :href="route('defects.index')" :active="request()->routeIs('defects.*')">
+                    Defekte
+                </x-responsive-nav-link>
+            @endcan
         </div>
 
         <!-- Responsive Settings Options -->

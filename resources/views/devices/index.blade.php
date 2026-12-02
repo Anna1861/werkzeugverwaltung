@@ -3,9 +3,15 @@
         <div class="flex items-center justify-between gap-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">Geräte</h2>
             @can('create', App\Models\Device::class)
-                <a href="{{ route('devices.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                    Neues Gerät
-                </a>
+                <div class="flex gap-2">
+                    <a href="{{ route('devices.labels', array_filter($filters)) }}" target="_blank" title="Etiketten für die aktuell gefilterten Geräte"
+                        class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">
+                        Etiketten drucken
+                    </a>
+                    <a href="{{ route('devices.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
+                        Neues Gerät
+                    </a>
+                </div>
             @endcan
         </div>
     </x-slot>

@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\DefectReportController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MyDevicesController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QrController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,7 +23,22 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // QR-Code-Ziel: /g/{qr_token} (Gäste → Login → zurück zum Gerät)
+    Route::get('g/{qrToken}', QrController::class)->whereUuid('qrToken')->name('qr.show');
+
+    // Etiketten (vor der Resource-Route, sonst greift devices/{device})
+    Route::get('devices/labels', LabelController::class)
+        ->middleware('role:pruefer,admin')
+        ->name('devices.labels');
+
     Route::resource('devices', DeviceController::class);
+
+    // Defekte
+    Route::post('devices/{device}/defects', [DefectReportController::class, 'store'])->name('defects.store');
+    Route::middleware('role:pruefer,admin')->group(function () {
+        Route::get('defekte', [DefectReportController::class, 'index'])->name('defects.index');
+        Route::patch('defects/{defectReport}/status', [DefectReportController::class, 'updateStatus'])->name('defects.update-status');
+    });
 
     // Ausleihe (Monteur)
     Route::post('devices/{device}/loans', [LoanController::class, 'store'])->name('loans.store');

@@ -6,6 +6,7 @@ use App\Enums\DeviceStatus;
 use App\Enums\LoanStatus;
 use Database\Factories\DeviceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,6 +53,26 @@ class Device extends Model
             'inspection_interval_months' => 'integer',
             'next_inspection_due' => 'date',
         ];
+    }
+
+    /**
+     * Suche (Name, Inventar-Nr., Hersteller, Seriennr.) und Filter für Listen.
+     *
+     * @param  Builder<Device>  $query
+     */
+    public function scopeFilter(Builder $query, string $search = '', ?DeviceStatus $status = null, ?int $categoryId = null): void
+    {
+        $query
+            ->when($search !== '', function (Builder $query) use ($search) {
+                $term = '%'.$search.'%';
+                $query->where(fn (Builder $q) => $q
+                    ->whereLike('name', $term)
+                    ->orWhereLike('inventory_number', $term)
+                    ->orWhereLike('manufacturer', $term)
+                    ->orWhereLike('serial_number', $term));
+            })
+            ->when($status, fn (Builder $query) => $query->where('status', $status))
+            ->when($categoryId, fn (Builder $query) => $query->where('category_id', $categoryId));
     }
 
     /**

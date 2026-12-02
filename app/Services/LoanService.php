@@ -131,7 +131,7 @@ class LoanService
             }
 
             $hasOpenDefect = $device->defectReports()
-                ->where('status', '!=', DefectStatus::Erledigt)
+                ->whereIn('status', DefectStatus::unresolved())
                 ->exists();
 
             $device->status = $hasOpenDefect ? DeviceStatus::Defekt : DeviceStatus::Verfuegbar;

@@ -7,6 +7,7 @@ use App\Http\Requests\StoreDeviceRequest;
 use App\Http\Requests\UpdateDeviceRequest;
 use App\Models\Category;
 use App\Models\Device;
+use App\Services\QrCodeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,16 +25,7 @@ class DeviceController extends Controller
 
         $devices = Device::query()
             ->with(['category', 'activeLoan.user'])
-            ->when($search !== '', function ($query) use ($search) {
-                $term = '%'.$search.'%';
-                $query->where(fn ($q) => $q
-                    ->whereLike('name', $term)
-                    ->orWhereLike('inventory_number', $term)
-                    ->orWhereLike('manufacturer', $term)
-                    ->orWhereLike('serial_number', $term));
-            })
-            ->when($status, fn ($query) => $query->where('status', $status))
-            ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
+            ->filter($search, $status, $categoryId)
             ->orderBy('inventory_number')
             ->paginate(15)
             ->withQueryString();
@@ -70,7 +62,7 @@ class DeviceController extends Controller
             ->with('success', "Gerät {$device->inventory_number} wurde angelegt.");
     }
 
-    public function show(Device $device): View
+    public function show(Device $device, QrCodeService $qr): View
     {
         Gate::authorize('view', $device);
 
@@ -78,6 +70,13 @@ class DeviceController extends Controller
 
         return view('devices.show', [
             'device' => $device,
+            'qrSvg' => $qr->forDevice($device),
+            'defects' => $device->defectReports()
+                ->with(['reporter', 'resolver'])
+                ->orderByRaw("CASE WHEN status = 'erledigt' THEN 1 ELSE 0 END")
+                ->latest()
+                ->latest('id')
+                ->get(),
             'loans' => $device->loans()->with(['user', 'issuer', 'receiver'])->latest('requested_at')->latest('id')->get(),
         ]);
     }

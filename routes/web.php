@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\LoanController;
+use App\Http\Controllers\MyDevicesController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,6 +21,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::resource('devices', DeviceController::class);
+
+    // Ausleihe (Monteur)
+    Route::post('devices/{device}/loans', [LoanController::class, 'store'])->name('loans.store');
+    Route::get('meine-geraete', MyDevicesController::class)->name('loans.mine');
+    Route::post('loans/{loan}/return-request', [LoanController::class, 'requestReturn'])->name('loans.request-return');
+
+    // Lager
+    Route::middleware('role:lager,admin')->group(function () {
+        Route::get('lager', WarehouseController::class)->name('warehouse');
+        Route::post('loans/{loan}/approve', [LoanController::class, 'approve'])->name('loans.approve');
+        Route::post('loans/{loan}/reject', [LoanController::class, 'reject'])->name('loans.reject');
+        Route::post('loans/{loan}/return', [LoanController::class, 'confirmReturn'])->name('loans.confirm-return');
+    });
 });
 
 require __DIR__.'/auth.php';

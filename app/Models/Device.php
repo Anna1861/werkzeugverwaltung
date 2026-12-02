@@ -55,6 +55,25 @@ class Device extends Model
     }
 
     /**
+     * Prüffrist-Zustand: 'overdue' (überfällig), 'due_soon' (heute bis +30 Tage),
+     * 'ok' oder null (nicht prüfpflichtig / kein Datum).
+     */
+    public function inspectionState(): ?string
+    {
+        if (! $this->requires_inspection || ! $this->next_inspection_due) {
+            return null;
+        }
+
+        $due = $this->next_inspection_due->copy()->startOfDay();
+
+        return match (true) {
+            $due->lt(today()) => 'overdue',
+            $due->lte(today()->addDays(30)) => 'due_soon',
+            default => 'ok',
+        };
+    }
+
+    /**
      * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo

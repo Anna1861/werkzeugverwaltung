@@ -64,6 +64,9 @@
                                 @if ($device->activeLoan)
                                     <div class="mt-2 text-sm text-gray-600">Bei: {{ $device->activeLoan->user->name }}</div>
                                 @endif
+                                @if ($device->inspectionState())
+                                    <div class="mt-1 text-sm text-gray-600">Prüfung: <x-inspection-due :device="$device" /></div>
+                                @endif
                             </a>
                         </li>
                     @endforeach
@@ -78,6 +81,7 @@
                                 <th class="px-4 py-3">Bezeichnung</th>
                                 <th class="px-4 py-3">Kategorie</th>
                                 <th class="px-4 py-3">Lagerort</th>
+                                <th class="px-4 py-3">Nächste Prüfung</th>
                                 <th class="px-4 py-3">Status</th>
                                 <th class="px-4 py-3">Ausgeliehen an</th>
                             </tr>
@@ -93,6 +97,7 @@
                                     </td>
                                     <td class="px-4 py-3 text-gray-600">{{ $device->category->name }}</td>
                                     <td class="px-4 py-3 text-gray-600">{{ $device->storage_location ?? '–' }}</td>
+                                    <td class="px-4 py-3"><x-inspection-due :device="$device" /></td>
                                     <td class="px-4 py-3"><x-status-badge :status="$device->status" /></td>
                                     <td class="px-4 py-3 text-gray-600">{{ $device->activeLoan?->user->name ?? '–' }}</td>
                                 </tr>

@@ -78,7 +78,7 @@ class DeviceController extends Controller
 
         return view('devices.show', [
             'device' => $device,
-            'loans' => $device->loans()->with('user')->latest('requested_at')->get(),
+            'loans' => $device->loans()->with(['user', 'issuer', 'receiver'])->latest('requested_at')->latest('id')->get(),
         ]);
     }
 

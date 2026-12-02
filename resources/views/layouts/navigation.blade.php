@@ -18,6 +18,16 @@
                     <x-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">
                         Geräte
                     </x-nav-link>
+                    @can('create', App\Models\Loan::class)
+                        <x-nav-link :href="route('loans.mine')" :active="request()->routeIs('loans.mine')">
+                            Meine Geräte
+                        </x-nav-link>
+                    @endcan
+                    @if (Auth::user()->hasRole(App\Enums\UserRole::Lager, App\Enums\UserRole::Admin))
+                        <x-nav-link :href="route('warehouse')" :active="request()->routeIs('warehouse')">
+                            Lager
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -76,6 +86,16 @@
             <x-responsive-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">
                 Geräte
             </x-responsive-nav-link>
+            @can('create', App\Models\Loan::class)
+                <x-responsive-nav-link :href="route('loans.mine')" :active="request()->routeIs('loans.mine')">
+                    Meine Geräte
+                </x-responsive-nav-link>
+            @endcan
+            @if (Auth::user()->hasRole(App\Enums\UserRole::Lager, App\Enums\UserRole::Admin))
+                <x-responsive-nav-link :href="route('warehouse')" :active="request()->routeIs('warehouse')">
+                    Lager
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

@@ -25,6 +25,7 @@ class Loan extends Model
             'status' => LoanStatus::class,
             'requested_at' => 'datetime',
             'issued_at' => 'datetime',
+            'return_requested_at' => 'datetime',
             'returned_at' => 'datetime',
         ];
     }

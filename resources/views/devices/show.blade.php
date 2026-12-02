@@ -46,23 +46,48 @@
                     <div class="text-gray-500 mb-1">Status</div>
                     <x-status-badge :status="$device->status" />
                 </div>
-                <div>
-                    <div class="text-gray-500">Aktueller Ausleiher</div>
-                    @if ($device->activeLoan)
-                        <div class="text-gray-900">{{ $device->activeLoan->user->name }}</div>
-                        <div class="text-gray-500">{{ $device->activeLoan->status->label() }}@if ($device->activeLoan->purpose) · {{ $device->activeLoan->purpose }}@endif</div>
-                    @else
-                        <div class="text-gray-900">–</div>
+                @php($activeLoan = $device->activeLoan)
+                @if ($activeLoan)
+                    <div class="rounded-md bg-blue-50 p-3 text-blue-900">
+                        @if ($activeLoan->status === App\Enums\LoanStatus::Angefragt)
+                            Angefragt von <strong>{{ $activeLoan->user->name }}</strong> am {{ $activeLoan->requested_at->format('d.m.Y') }}
+                        @else
+                            Ausgeliehen an <strong>{{ $activeLoan->user->name }}</strong> seit {{ $activeLoan->issued_at->format('d.m.Y') }}
+                            @if ($activeLoan->return_requested_at)
+                                <div class="mt-1 text-blue-700">Rückgabe gemeldet am {{ $activeLoan->return_requested_at->format('d.m.Y') }}</div>
+                            @endif
+                        @endif
+                        @if ($activeLoan->purpose)
+                            <div class="text-blue-700">Baustelle / Zweck: {{ $activeLoan->purpose }}</div>
+                        @endif
+                    </div>
+
+                    @if ($activeLoan->status === App\Enums\LoanStatus::Ausgegeben && ! $activeLoan->return_requested_at)
+                        @can('requestReturn', $activeLoan)
+                            <form method="POST" action="{{ route('loans.request-return', $activeLoan) }}">
+                                @csrf
+                                <x-action-button class="w-full">Rückgabe melden</x-action-button>
+                            </form>
+                        @endcan
                     @endif
-                </div>
+                @elseif ($device->status === App\Enums\DeviceStatus::Verfuegbar)
+                    @can('create', App\Models\Loan::class)
+                        <form method="POST" action="{{ route('loans.store', $device) }}" class="space-y-3">
+                            @csrf
+                            <x-inspection-warning :device="$device" />
+                            <div>
+                                <x-input-label for="purpose" value="Baustelle / Zweck (optional)" />
+                                <x-text-input id="purpose" name="purpose" class="mt-1 block w-full text-base" :value="old('purpose')" maxlength="255" />
+                                <x-input-error class="mt-1" :messages="$errors->get('purpose')" />
+                            </div>
+                            <x-action-button class="w-full">Ausleihen</x-action-button>
+                        </form>
+                    @endcan
+                @endif
                 <div>
                     <div class="text-gray-500">Nächste Prüfung</div>
-                    @if ($device->requires_inspection && $device->next_inspection_due)
-                        @php($overdue = $device->next_inspection_due->lt(today()))
-                        <div class="{{ $overdue ? 'text-red-700 font-semibold' : 'text-gray-900' }}">
-                            {{ $device->next_inspection_due->format('d.m.Y') }}
-                            @if ($overdue) <span class="ms-1 rounded bg-red-100 px-1.5 py-0.5 text-xs">überfällig</span> @endif
-                        </div>
+                    @if ($device->inspectionState())
+                        <x-inspection-due :device="$device" />
                         <div class="text-gray-500">Intervall: {{ $device->inspection_interval_months }} Monate</div>
                     @else
                         <div class="text-gray-900">Nicht prüfpflichtig</div>
@@ -78,12 +103,20 @@
                 @else
                     <ul class="divide-y divide-gray-100 text-sm">
                         @foreach ($loans as $loan)
-                            <li class="py-2 flex flex-wrap justify-between gap-2">
-                                <span class="text-gray-900">{{ $loan->user->name }}@if ($loan->purpose) <span class="text-gray-500">· {{ $loan->purpose }}</span>@endif</span>
-                                <span class="text-gray-500">
-                                    {{ $loan->status->label() }} ·
-                                    {{ $loan->requested_at->format('d.m.Y') }}@if ($loan->returned_at) – {{ $loan->returned_at->format('d.m.Y') }}@endif
-                                </span>
+                            <li class="py-3 flex flex-wrap justify-between gap-2">
+                                <div>
+                                    <span class="text-gray-900">{{ $loan->user->name }}</span>
+                                    @if ($loan->purpose) <span class="text-gray-500">· {{ $loan->purpose }}</span>@endif
+                                    <div class="text-xs text-gray-500">
+                                        Angefragt {{ $loan->requested_at->format('d.m.Y') }}
+                                        @if ($loan->issued_at) · ausgegeben {{ $loan->issued_at->format('d.m.Y') }}@if ($loan->issuer) ({{ $loan->issuer->name }})@endif @endif
+                                        @if ($loan->returned_at) · zurück {{ $loan->returned_at->format('d.m.Y') }}@if ($loan->receiver) ({{ $loan->receiver->name }})@endif @endif
+                                    </div>
+                                    @if ($loan->return_notes)
+                                        <div class="text-xs text-gray-600 italic">„{{ $loan->return_notes }}“</div>
+                                    @endif
+                                </div>
+                                <span class="text-gray-500">{{ $loan->status->label() }}</span>
                             </li>
                         @endforeach
                     </ul>

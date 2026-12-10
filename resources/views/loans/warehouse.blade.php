@@ -54,19 +54,7 @@
                                     x-data x-on:click="$dispatch('open-modal', 'reject-{{ $loan->id }}')">Ablehnen</x-button>
                             </div>
 
-                            <x-modal :name="'reject-'.$loan->id" title="Anfrage ablehnen">
-                                <form method="POST" action="{{ route('loans.reject', $loan) }}">
-                                    @csrf
-                                    <p class="px-5 py-4 text-body text-ink-secondary">
-                                        Möchten Sie die Anfrage von <span class="font-medium text-ink">{{ $loan->user->name }}</span>
-                                        für Gerät <span class="font-medium tabular-nums text-ink">{{ $loan->device->inventory_number }}</span> {{ $loan->device->name }} ablehnen?
-                                    </p>
-                                    <div class="flex flex-col-reverse gap-2 border-t border-divider px-5 py-4 sm:flex-row sm:justify-end">
-                                        <x-button type="button" variant="secondary" x-on:click="$dispatch('close-modal', 'reject-{{ $loan->id }}')">Abbrechen</x-button>
-                                        <x-button variant="danger">Anfrage ablehnen</x-button>
-                                    </div>
-                                </form>
-                            </x-modal>
+                            @include('loans._reject-modal')
                         </li>
                     @endforeach
                 </ul>
@@ -80,9 +68,6 @@
             @else
                 <ul class="divide-y divide-divider">
                     @foreach ($issued as $loan)
-                        @php
-                            $hasErrors = $errors->any() && (int) old('loan_id') === $loan->id;
-                        @endphp
                         <li @class(['space-y-3 px-5 py-4', 'border-l-4 border-l-warning bg-warning-soft/40 pl-4' => $loan->return_requested_at])>
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
@@ -112,35 +97,7 @@
                             <x-button type="button" :variant="$loan->return_requested_at ? 'primary' : 'secondary'" size="lg" class="w-full" icon="undo"
                                 x-data x-on:click="$dispatch('open-modal', 'return-{{ $loan->id }}')">Rücknahme bestätigen</x-button>
 
-                            <x-modal :name="'return-'.$loan->id" title="Rücknahme bestätigen" :show="$hasErrors">
-                                <form method="POST" action="{{ route('loans.confirm-return', $loan) }}">
-                                    @csrf
-                                    <input type="hidden" name="loan_id" value="{{ $loan->id }}">
-                                    <div class="space-y-4 px-5 py-4">
-                                        <p class="text-body text-ink-secondary">
-                                            Gerät <span class="font-medium tabular-nums text-ink">{{ $loan->device->inventory_number }}</span> {{ $loan->device->name }}
-                                            von <span class="font-medium text-ink">{{ $loan->user->name }}</span> zurücknehmen.
-                                        </p>
-                                        <div>
-                                            <x-label :for="'return_notes_'.$loan->id" value="Notiz zu Zustand und Zubehör" />
-                                            <x-textarea :id="'return_notes_'.$loan->id" name="return_notes" rows="3" class="mt-1.5"
-                                                :aria-invalid="$hasErrors && $errors->has('return_notes') ? 'true' : null">{{ $hasErrors ? old('return_notes') : '' }}</x-textarea>
-                                            @if ($hasErrors)
-                                                <x-field-error class="mt-1.5" :messages="$errors->get('return_notes')" />
-                                            @endif
-                                        </div>
-                                        <label class="flex min-h-10 items-center gap-3">
-                                            <input type="checkbox" name="defective" value="1" class="h-4 w-4 rounded border-ink-muted text-primary focus:ring-primary"
-                                                @checked($hasErrors && old('defective'))>
-                                            <span class="text-body">Gerät ist defekt</span>
-                                        </label>
-                                    </div>
-                                    <div class="flex flex-col-reverse gap-2 border-t border-divider px-5 py-4 sm:flex-row sm:justify-end">
-                                        <x-button type="button" variant="secondary" x-on:click="$dispatch('close-modal', 'return-{{ $loan->id }}')">Abbrechen</x-button>
-                                        <x-button>Rücknahme bestätigen</x-button>
-                                    </div>
-                                </form>
-                            </x-modal>
+                            @include('loans._return-modal')
                         </li>
                     @endforeach
                 </ul>

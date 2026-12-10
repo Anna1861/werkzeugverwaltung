@@ -86,6 +86,50 @@ class LoanFlowTest extends TestCase
         $this->assertNull($this->device->fresh()->activeLoan);
     }
 
+    public function test_lager_can_issue_from_device_page_but_monteur_cannot(): void
+    {
+        $loan = $this->requestLoan();
+
+        $this->actingAs($this->lager)->get(route('devices.show', $this->device))
+            ->assertOk()
+            ->assertSee('Ausgeben')
+            ->assertSee(route('loans.approve', $loan), false)
+            ->assertSee(route('loans.reject', $loan), false)
+            ->assertSee('Ausleihen erfolgt durch Monteure.');
+
+        $this->actingAs($this->monteur)->get(route('devices.show', $this->device))
+            ->assertOk()
+            ->assertDontSee('Ausgeben')
+            ->assertDontSee(route('loans.approve', $loan), false)
+            ->assertDontSee(route('loans.reject', $loan), false)
+            ->assertDontSee('Ausleihen erfolgt durch Monteure.');
+
+        $this->actingAs($this->lager)
+            ->from(route('devices.show', $this->device))
+            ->post(route('loans.approve', $loan))
+            ->assertRedirect(route('devices.show', $this->device));
+        $this->assertSame(LoanStatus::Ausgegeben, $loan->fresh()->status);
+
+        $this->actingAs($this->lager)->get(route('devices.show', $this->device))
+            ->assertSee(route('loans.confirm-return', $loan), false)
+            ->assertSee('Rücknahme bestätigen');
+    }
+
+    public function test_device_page_without_open_loan_links_lager_to_warehouse(): void
+    {
+        $pruefer = User::factory()->create(['role' => UserRole::Pruefer]);
+
+        $this->actingAs($this->lager)->get(route('devices.show', $this->device))
+            ->assertOk()
+            ->assertSee('Zur Lager-Seite');
+
+        $this->actingAs($pruefer)->get(route('devices.show', $this->device))
+            ->assertOk()
+            ->assertSee('Ausleihen erfolgt durch Monteure.')
+            ->assertDontSee('Zur Lager-Seite')
+            ->assertDontSee('Ausleihe anfragen');
+    }
+
     public function test_rejected_request_frees_device(): void
     {
         $loan = $this->requestLoan();

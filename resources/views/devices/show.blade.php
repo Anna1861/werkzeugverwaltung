@@ -8,6 +8,16 @@
         && ! $activeLoan->return_requested_at
         && auth()->user()->can('requestReturn', $activeLoan);
     $hasMainAction = $canRequest || $canReturn;
+
+    // Lager/Admin: Ausgabe, Ablehnung und Rücknahme direkt auf der Geräteseite (LoanPolicy)
+    $isWarehouse = auth()->user()->hasRole(App\Enums\UserRole::Lager, App\Enums\UserRole::Admin);
+    $canApprove = $activeLoan
+        && $activeLoan->status === App\Enums\LoanStatus::Angefragt
+        && auth()->user()->can('approve', $activeLoan);
+    $canConfirmReturn = $activeLoan
+        && $activeLoan->status === App\Enums\LoanStatus::Ausgegeben
+        && auth()->user()->can('confirmReturn', $activeLoan);
+    $activeLoan?->setRelation('device', $device);
     $openDefects = $defects->filter(fn ($report) => $report->status !== App\Enums\DefectStatus::Erledigt)->count();
 
     // Hauptaktion: auf dem Smartphone als feste Leiste unten, ab lg im Panel "Aktionen"
@@ -25,7 +35,7 @@
                 <li aria-current="page" class="tabular-nums text-ink">{{ $device->inventory_number }}</li>
             </ol>
         </x-slot:breadcrumb>
-        <x-slot:meta><span class="font-medium tabular-nums">{{ $device->inventory_number }}</span> · {{ $device->category->name }}</x-slot:meta>
+        <x-slot:meta>{{ $device->category->name }}</x-slot:meta>
         <x-slot:badge><x-status-pill :status="$device->status" /></x-slot:badge>
         @canany(['update', 'delete'], $device)
             <x-slot:actions>
@@ -174,6 +184,33 @@
                         </p>
                     @endif
 
+                    @cannot('create', App\Models\Loan::class)
+                        <p class="flex items-start gap-2 text-body text-ink-secondary">
+                            <x-icon name="info" size="16" class="mt-0.5 text-ink-muted" />
+                            Ausleihen erfolgt durch Monteure.
+                        </p>
+                    @endcannot
+
+                    @if ($isWarehouse)
+                        @if ($canApprove)
+                            <div class="grid grid-cols-2 gap-2">
+                                <form method="POST" action="{{ route('loans.approve', $activeLoan) }}">
+                                    @csrf
+                                    <x-button class="w-full" icon="package-check">Ausgeben</x-button>
+                                </form>
+                                <x-button type="button" variant="secondary" class="w-full"
+                                    x-data x-on:click="$dispatch('open-modal', 'reject-{{ $activeLoan->id }}')">Ablehnen</x-button>
+                            </div>
+                        @elseif ($canConfirmReturn)
+                            <x-button type="button" :variant="$activeLoan->return_requested_at ? 'primary' : 'secondary'" class="w-full" icon="undo"
+                                x-data x-on:click="$dispatch('open-modal', 'return-{{ $activeLoan->id }}')">Rücknahme bestätigen</x-button>
+                        @else
+                            <a href="{{ route('warehouse') }}" class="inline-flex items-center gap-1.5 text-body">
+                                <x-icon name="warehouse" size="16" /> Zur Lager-Seite
+                            </a>
+                        @endif
+                    @endif
+
                     <x-inspection-warning :device="$device" />
                     @if ($device->inspectionState() === 'due_soon')
                         <p class="flex items-start gap-2 rounded-control bg-warning-soft px-3 py-2 text-meta text-warning">
@@ -209,6 +246,12 @@
     @endif
 
     {{-- Modals --}}
+    @if ($canApprove)
+        @include('loans._reject-modal', ['loan' => $activeLoan])
+    @elseif ($canConfirmReturn)
+        @include('loans._return-modal', ['loan' => $activeLoan])
+    @endif
+
     @can('create', App\Models\DefectReport::class)
         <x-modal name="report-defect" title="Defekt melden" :show="$errors->defect->any()">
             <form method="POST" action="{{ route('defects.store', $device) }}">

@@ -23,7 +23,7 @@ class LoanController extends Controller
 
         return $this->attempt(
             fn () => $this->loans->request($device, $request->user(), $request->validated('purpose')),
-            "Gerät {$device->inventory_number} wurde angefragt. Bitte im Lager abholen.",
+            "Ausleihe für Gerät {$device->inventory_number} angefragt. Bitte im Lager abholen.",
         );
     }
 
@@ -33,7 +33,7 @@ class LoanController extends Controller
 
         return $this->attempt(
             fn () => $this->loans->requestReturn($loan, $request->user()),
-            'Rückgabe wurde gemeldet. Bitte Gerät im Lager abgeben.',
+            'Rückgabe gemeldet. Bitte Gerät im Lager abgeben.',
         );
     }
 
@@ -43,7 +43,7 @@ class LoanController extends Controller
 
         return $this->attempt(
             fn () => $this->loans->approve($loan, $request->user()),
-            "Gerät {$loan->device->inventory_number} wurde an {$loan->user->name} ausgegeben.",
+            "Gerät {$loan->device->inventory_number} an {$loan->user->name} ausgegeben.",
         );
     }
 
@@ -53,7 +53,7 @@ class LoanController extends Controller
 
         return $this->attempt(
             fn () => $this->loans->reject($loan, $request->user()),
-            "Anfrage für {$loan->device->inventory_number} wurde abgelehnt.",
+            "Anfrage für Gerät {$loan->device->inventory_number} abgelehnt.",
         );
     }
 
@@ -65,7 +65,7 @@ class LoanController extends Controller
 
         return $this->attempt(
             fn () => $this->loans->confirmReturn($loan, $request->user(), $request->validated('return_notes'), $defective),
-            "Gerät {$loan->device->inventory_number} wurde zurückgenommen".($defective ? ' und als defekt markiert.' : '.'),
+            "Rücknahme von Gerät {$loan->device->inventory_number} bestätigt".($defective ? ', Gerät als defekt gemeldet.' : '.'),
         );
     }
 

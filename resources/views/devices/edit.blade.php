@@ -1,16 +1,20 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Gerät bearbeiten: {{ $device->inventory_number }}</h2>
-    </x-slot>
+    <x-slot:title>{{ $device->inventory_number }} bearbeiten</x-slot:title>
 
-    <div class="py-6">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm rounded-lg p-6">
-                <form method="POST" action="{{ route('devices.update', $device) }}">
-                    @method('PUT')
-                    @include('devices._form')
-                </form>
-            </div>
-        </div>
-    </div>
+    <x-page-header title="Gerät bearbeiten" :subtitle="$device->name">
+        <x-slot:breadcrumb>
+            <ol class="flex items-center gap-1.5">
+                <li><a href="{{ route('devices.index') }}" class="text-ink-secondary hover:text-primary">Geräte</a></li>
+                <li aria-hidden="true"><x-icon name="chevron-right" size="14" class="text-ink-muted" /></li>
+                <li><a href="{{ route('devices.show', $device) }}" class="tabular-nums text-ink-secondary hover:text-primary">{{ $device->inventory_number }}</a></li>
+                <li aria-hidden="true"><x-icon name="chevron-right" size="14" class="text-ink-muted" /></li>
+                <li aria-current="page" class="text-ink">Bearbeiten</li>
+            </ol>
+        </x-slot:breadcrumb>
+    </x-page-header>
+
+    <form method="POST" action="{{ route('devices.update', $device) }}" class="max-w-3xl">
+        @method('PUT')
+        @include('devices._form')
+    </form>
 </x-app-layout>

@@ -8,6 +8,7 @@ use App\Models\Loan;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class LoanConstraintTest extends TestCase
@@ -44,7 +45,7 @@ class LoanConstraintTest extends TestCase
     {
         $device = Device::factory()->create();
 
-        $this->assertTrue(\Illuminate\Support\Str::isUuid($device->qr_token));
+        $this->assertTrue(Str::isUuid($device->qr_token));
         $this->assertSame('verfuegbar', $device->status->value);
     }
 }

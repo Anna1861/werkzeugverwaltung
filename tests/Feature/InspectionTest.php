@@ -162,13 +162,13 @@ class InspectionTest extends TestCase
     {
         $this->actingAs($this->pruefer)->get(route('devices.show', $this->device))
             ->assertOk()
-            ->assertSee('Prüfung speichern')
+            ->assertSee('Prüfung erfassen')
             ->assertSee('Prüfhistorie');
 
         $monteur = User::factory()->create(['role' => UserRole::Monteur]);
         $this->actingAs($monteur)->get(route('devices.show', $this->device))
             ->assertOk()
-            ->assertDontSee('Prüfung speichern')
+            ->assertDontSee('Prüfung erfassen')
             ->assertSee('Prüfhistorie');
     }
 }

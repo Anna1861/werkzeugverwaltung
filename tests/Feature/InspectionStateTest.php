@@ -35,7 +35,7 @@ class InspectionStateTest extends TestCase
 
         $this->actingAs($user)->get(route('devices.show', $overdue))
             ->assertOk()
-            ->assertSee('text-red-700', false);
+            ->assertSee('text-danger', false);
     }
 
     public function test_german_locale_is_active(): void

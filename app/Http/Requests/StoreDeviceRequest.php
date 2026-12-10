@@ -59,13 +59,14 @@ class StoreDeviceRequest extends FormRequest
     }
 
     /**
-     * Validierte Daten; Prüffelder werden geleert, wenn nicht prüfpflichtig.
+     * Validierte Daten ohne Fremdschlüssel (category_id wird separat zugeordnet);
+     * Prüffelder werden geleert, wenn nicht prüfpflichtig.
      *
      * @return array<string, mixed>
      */
     public function deviceData(): array
     {
-        $data = $this->validated();
+        $data = $this->safe()->except('category_id');
 
         if (! $data['requires_inspection']) {
             $data['inspection_interval_months'] = null;

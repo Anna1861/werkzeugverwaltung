@@ -18,7 +18,6 @@ use Illuminate\Support\Str;
 #[Fillable([
     'inventory_number',
     'name',
-    'category_id',
     'manufacturer',
     'model',
     'serial_number',

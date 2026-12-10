@@ -27,11 +27,11 @@ class DashboardTest extends TestCase
 
         $this->actingAs($monteur)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Meine Ausleihen')
+            ->assertSee('Meine Geräte')
             ->assertSee('Fluke 117 Digitalmultimeter')
             ->assertSee('name="search"', false)
             ->assertDontSee('Offene Anfragen')
-            ->assertDontSee('Geräte nach Status');
+            ->assertDontSee('Gerätestatus');
     }
 
     public function test_lager_sees_request_and_return_counts(): void
@@ -46,10 +46,10 @@ class DashboardTest extends TestCase
         $this->actingAs($lager)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Offene Anfragen')
-            ->assertSee('Rückgaben gemeldet')
+            ->assertSee('Rückgabe gemeldet')
             ->assertSee(route('warehouse'), false)
-            ->assertDontSee('Meine Ausleihen')
-            ->assertDontSee('Geräte nach Status');
+            ->assertDontSee('Meine Geräte')
+            ->assertDontSee('Gerätestatus');
     }
 
     public function test_pruefer_sees_statistics_with_filter_links(): void
@@ -67,16 +67,16 @@ class DashboardTest extends TestCase
 
         $this->actingAs($pruefer)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Geräte nach Status')
+            ->assertSee('Gerätestatus')
             ->assertSee('Prüfungen überfällig')
-            ->assertSee('Defekte: Offen')
+            ->assertSee('Offene Defekte')
             ->assertSee('Geräte je Kategorie')
             ->assertSee('Top 5 meistausgeliehene Geräte')
             ->assertSee('Hilti TE 30-AVR Kombihammer')
             ->assertSee(route('devices.index', ['status' => 'defekt']), false)
             ->assertSee(route('inspections.index', ['tab' => 'ueberfaellig']), false)
             ->assertSee(route('defects.index', ['status' => 'offen']), false)
-            ->assertDontSee('Meine Ausleihen');
+            ->assertDontSee('Meine Geräte');
     }
 
     public function test_admin_sees_warehouse_and_statistics(): void
@@ -84,6 +84,6 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user(UserRole::Admin))->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Offene Anfragen')
-            ->assertSee('Geräte nach Status');
+            ->assertSee('Gerätestatus');
     }
 }

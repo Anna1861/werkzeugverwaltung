@@ -1,35 +1,21 @@
-@props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white'])
+@props(['align' => 'right', 'width' => 'w-56', 'direction' => 'down'])
 
+{{-- Dropdown (Breeze-Basis, restylt). Slots: trigger, content --}}
 @php
-$alignmentClasses = match ($align) {
-    'left' => 'ltr:origin-top-left rtl:origin-top-right start-0',
-    'top' => 'origin-top',
-    default => 'ltr:origin-top-right rtl:origin-top-left end-0',
-};
-
-$width = match ($width) {
-    '48' => 'w-48',
-    default => $width,
-};
+    $alignment = $align === 'left' ? 'start-0' : 'end-0';
+    $position = $direction === 'up' ? 'bottom-full mb-2' : 'top-full mt-2';
 @endphp
 
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
-    <div @click="open = ! open">
+<div class="relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open && (open = false, $refs.trigger.querySelector('button')?.focus())">
+    <div x-ref="trigger" x-on:click="open = ! open">
         {{ $trigger }}
     </div>
 
-    <div x-show="open"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-75"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="absolute z-50 mt-2 {{ $width }} rounded-md shadow-lg {{ $alignmentClasses }}"
-            style="display: none;"
-            @click="open = false">
-        <div class="rounded-md ring-1 ring-black ring-opacity-5 {{ $contentClasses }}">
-            {{ $content }}
-        </div>
+    <div x-show="open" x-cloak
+        x-transition:enter="transition duration-100 ease-out" x-transition:enter-start="scale-95 opacity-0"
+        x-transition:leave="transition duration-75 ease-in" x-transition:leave-end="scale-95 opacity-0"
+        class="absolute z-50 {{ $position }} {{ $alignment }} {{ $width }} overflow-hidden rounded-control border border-border bg-surface py-1 text-ink shadow-overlay"
+        x-on:click="open = false">
+        {{ $content }}
     </div>
 </div>

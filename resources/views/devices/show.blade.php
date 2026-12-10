@@ -1,181 +1,251 @@
+@php
+    $activeLoan = $device->activeLoan;
+    $canRequest = ! $activeLoan
+        && $device->status === App\Enums\DeviceStatus::Verfuegbar
+        && auth()->user()->can('create', App\Models\Loan::class);
+    $canReturn = $activeLoan
+        && $activeLoan->status === App\Enums\LoanStatus::Ausgegeben
+        && ! $activeLoan->return_requested_at
+        && auth()->user()->can('requestReturn', $activeLoan);
+    $hasMainAction = $canRequest || $canReturn;
+    $openDefects = $defects->filter(fn ($report) => $report->status !== App\Enums\DefectStatus::Erledigt)->count();
+
+    // Hauptaktion: auf dem Smartphone als feste Leiste unten, ab lg im Panel "Aktionen"
+    $stickyBar = 'fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-overlay lg:static lg:z-auto lg:border-0 lg:p-0 lg:shadow-none';
+@endphp
+
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <div class="text-sm font-mono text-gray-500">{{ $device->inventory_number }}</div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $device->name }}</h2>
-            </div>
-            <div class="flex gap-2">
-                @can('create', App\Models\Device::class)
-                    <a href="{{ route('devices.labels', ['ids' => [$device->id]]) }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">
-                        Etikett drucken
-                    </a>
-                @endcan
+    <x-slot:title>{{ $device->inventory_number }}</x-slot:title>
+
+    <x-page-header :title="$device->name">
+        <x-slot:breadcrumb>
+            <ol class="flex items-center gap-1.5">
+                <li><a href="{{ route('devices.index') }}" class="text-ink-secondary hover:text-primary">Geräte</a></li>
+                <li aria-hidden="true"><x-icon name="chevron-right" size="14" class="text-ink-muted" /></li>
+                <li aria-current="page" class="tabular-nums text-ink">{{ $device->inventory_number }}</li>
+            </ol>
+        </x-slot:breadcrumb>
+        <x-slot:meta><span class="font-medium tabular-nums">{{ $device->inventory_number }}</span> · {{ $device->category->name }}</x-slot:meta>
+        <x-slot:badge><x-status-pill :status="$device->status" /></x-slot:badge>
+        @canany(['update', 'delete'], $device)
+            <x-slot:actions>
                 @can('update', $device)
-                    <a href="{{ route('devices.edit', $device) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50">
-                        Bearbeiten
-                    </a>
+                    <x-button variant="secondary" icon="pencil" :href="route('devices.edit', $device)">Gerät bearbeiten</x-button>
                 @endcan
                 @can('delete', $device)
-                    <form method="POST" action="{{ route('devices.destroy', $device) }}"
-                        onsubmit="return confirm('Gerät {{ $device->inventory_number }} wirklich löschen?');">
-                        @csrf
-                        @method('DELETE')
-                        <x-danger-button>Löschen</x-danger-button>
-                    </form>
+                    <x-button type="button" variant="secondary" icon="trash" class="text-danger hover:text-danger"
+                        x-data x-on:click="$dispatch('open-modal', 'delete-device')">Gerät löschen</x-button>
                 @endcan
-            </div>
-        </div>
-    </x-slot>
+            </x-slot:actions>
+        @endcanany
+    </x-page-header>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-6 lg:grid-cols-3">
-            {{-- Stammdaten --}}
-            <section class="bg-white shadow-sm rounded-lg p-6 lg:col-span-2">
-                <h3 class="font-semibold text-gray-900 mb-4">Stammdaten</h3>
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                    <div><dt class="text-gray-500">Kategorie</dt><dd class="text-gray-900">{{ $device->category->name }}</dd></div>
-                    <div><dt class="text-gray-500">Hersteller</dt><dd class="text-gray-900">{{ $device->manufacturer ?? '–' }}</dd></div>
-                    <div><dt class="text-gray-500">Modell</dt><dd class="text-gray-900">{{ $device->model ?? '–' }}</dd></div>
-                    <div><dt class="text-gray-500">Seriennummer</dt><dd class="text-gray-900 font-mono">{{ $device->serial_number ?? '–' }}</dd></div>
-                    <div><dt class="text-gray-500">Lagerort</dt><dd class="text-gray-900">{{ $device->storage_location ?? '–' }}</dd></div>
+    <div class="grid gap-6 lg:grid-cols-3 lg:items-start">
+        {{-- Linke Spalte --}}
+        <div class="space-y-6 lg:col-span-2">
+            <x-panel title="Allgemein" icon="package">
+                <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                    <div><dt class="text-meta text-ink-secondary">Kategorie</dt><dd class="mt-0.5">{{ $device->category->name }}</dd></div>
+                    <div><dt class="text-meta text-ink-secondary">Hersteller</dt><dd class="mt-0.5">{{ $device->manufacturer ?? '–' }}</dd></div>
+                    <div><dt class="text-meta text-ink-secondary">Modell</dt><dd class="mt-0.5">{{ $device->model ?? '–' }}</dd></div>
+                    <div><dt class="text-meta text-ink-secondary">Seriennummer</dt><dd class="mt-0.5 tabular-nums">{{ $device->serial_number ?? '–' }}</dd></div>
                     @if ($device->notes)
-                        <div class="sm:col-span-2"><dt class="text-gray-500">Notizen</dt><dd class="text-gray-900 whitespace-pre-line">{{ $device->notes }}</dd></div>
+                        <div class="sm:col-span-2"><dt class="text-meta text-ink-secondary">Notizen</dt><dd class="mt-0.5 whitespace-pre-line">{{ $device->notes }}</dd></div>
                     @endif
                 </dl>
-            </section>
+            </x-panel>
 
-            {{-- Status & Prüfung --}}
-            <section class="bg-white shadow-sm rounded-lg p-6 space-y-4 text-sm">
-                <div>
-                    <div class="text-gray-500 mb-1">Status</div>
-                    <x-status-badge :status="$device->status" />
-                </div>
-                @php($activeLoan = $device->activeLoan)
-                @if ($activeLoan)
-                    <div class="rounded-md bg-blue-50 p-3 text-blue-900">
-                        @if ($activeLoan->status === App\Enums\LoanStatus::Angefragt)
-                            Angefragt von <strong>{{ $activeLoan->user->name }}</strong> am {{ $activeLoan->requested_at->format('d.m.Y') }}
-                        @else
-                            Ausgeliehen an <strong>{{ $activeLoan->user->name }}</strong> seit {{ $activeLoan->issued_at->format('d.m.Y') }}
-                            @if ($activeLoan->return_requested_at)
-                                <div class="mt-1 text-blue-700">Rückgabe gemeldet am {{ $activeLoan->return_requested_at->format('d.m.Y') }}</div>
-                            @endif
-                        @endif
-                        @if ($activeLoan->purpose)
-                            <div class="text-blue-700">Baustelle / Zweck: {{ $activeLoan->purpose }}</div>
-                        @endif
+            <x-panel title="Standort und Zuweisung" icon="map-pin">
+                <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-meta text-ink-secondary">Lagerort</dt>
+                        <dd class="mt-0.5">{{ $device->storage_location ?? '–' }}</dd>
                     </div>
-
-                    @if ($activeLoan->status === App\Enums\LoanStatus::Ausgegeben && ! $activeLoan->return_requested_at)
-                        @can('requestReturn', $activeLoan)
-                            <form method="POST" action="{{ route('loans.request-return', $activeLoan) }}">
-                                @csrf
-                                <x-action-button class="w-full">Rückgabe melden</x-action-button>
-                            </form>
-                        @endcan
-                    @endif
-                @elseif ($device->status === App\Enums\DeviceStatus::Verfuegbar)
-                    @can('create', App\Models\Loan::class)
-                        <form method="POST" action="{{ route('loans.store', $device) }}" class="space-y-3">
-                            @csrf
-                            <x-inspection-warning :device="$device" />
-                            <div>
-                                <x-input-label for="purpose" value="Baustelle / Zweck (optional)" />
-                                <x-text-input id="purpose" name="purpose" class="mt-1 block w-full text-base" :value="old('purpose')" maxlength="255" />
-                                <x-input-error class="mt-1" :messages="$errors->get('purpose')" />
-                            </div>
-                            <x-action-button class="w-full">Ausleihen</x-action-button>
-                        </form>
-                    @endcan
-                @endif
-                <div>
-                    <div class="text-gray-500">Nächste Prüfung</div>
-                    @if ($device->inspectionState())
-                        <x-inspection-due :device="$device" />
-                        <div class="text-gray-500">Intervall: {{ $device->inspection_interval_months }} Monate</div>
-                    @else
-                        <div class="text-gray-900">Nicht prüfpflichtig</div>
-                    @endif
-                </div>
-
-                @can('create', App\Models\DefectReport::class)
-                    <details class="border-t border-gray-100 pt-4" @if ($errors->defect->any()) open @endif>
-                        <summary class="cursor-pointer select-none font-medium text-red-700">Defekt melden</summary>
-                        <form method="POST" action="{{ route('defects.store', $device) }}" class="mt-3 space-y-3">
-                            @csrf
-                            <div>
-                                <x-input-label for="description" value="Was ist defekt?" />
-                                <textarea id="description" name="description" rows="3" required minlength="5" maxlength="2000"
-                                    class="mt-1 block w-full border-gray-300 rounded-md shadow-sm text-base focus:border-red-500 focus:ring-red-500">{{ old('description') }}</textarea>
-                                <x-input-error class="mt-1" :messages="$errors->defect->get('description')" />
-                            </div>
-                            <x-action-button variant="danger" class="w-full">Defekt melden</x-action-button>
-                        </form>
-                    </details>
-                @endcan
-
-                <div class="border-t border-gray-100 pt-4 flex flex-col items-center gap-1">
-                    <div class="w-40 h-40 [&>svg]:w-full [&>svg]:h-full" role="img" aria-label="QR-Code für {{ $device->inventory_number }}">{!! $qrSvg !!}</div>
-                    <div class="font-mono text-xs text-gray-500">{{ $device->inventory_number }}</div>
-                </div>
-            </section>
+                    <div>
+                        <dt class="text-meta text-ink-secondary">Aktuell bei</dt>
+                        <dd class="mt-1">
+                            @if ($activeLoan)
+                                <div class="flex items-center gap-3">
+                                    <x-avatar :name="$activeLoan->user->name" />
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-medium">{{ $activeLoan->user->name }}</span>
+                                            <x-status-pill :status="$activeLoan->status" />
+                                        </div>
+                                        <div class="text-meta text-ink-secondary">
+                                            @if ($activeLoan->status === App\Enums\LoanStatus::Angefragt)
+                                                Angefragt am <span class="tabular-nums">{{ $activeLoan->requested_at->format('d.m.Y') }}</span>
+                                            @else
+                                                Seit <span class="tabular-nums">{{ $activeLoan->issued_at->format('d.m.Y') }}</span>
+                                            @endif
+                                            @if ($activeLoan->purpose) · Baustelle: {{ $activeLoan->purpose }}@endif
+                                        </div>
+                                        @if ($activeLoan->return_requested_at)
+                                            <div class="text-meta text-ink-secondary">Rückgabe gemeldet am <span class="tabular-nums">{{ $activeLoan->return_requested_at->format('d.m.Y') }}</span></div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @else
+                                Im Lager
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
+            </x-panel>
 
             @include('devices._inspections')
 
-            {{-- Defektmeldungen --}}
-            <section class="bg-white shadow-sm rounded-lg p-6 lg:col-span-3">
-                <h3 class="font-semibold text-gray-900 mb-4">Defektmeldungen</h3>
+            <x-panel title="Defekte" icon="triangle-alert" :count="$openDefects ?: null" :padded="false">
                 @if ($defects->isEmpty())
-                    <p class="text-sm text-gray-600">Keine Defektmeldungen.</p>
+                    <x-empty-state icon="circle-check" title="Keine Defektmeldungen" text="Für dieses Gerät wurde noch kein Defekt gemeldet." class="!py-8" />
                 @else
-                    <ul class="divide-y divide-gray-100 text-sm">
+                    <ul class="divide-y divide-divider">
                         @foreach ($defects as $report)
-                            <li class="py-3 space-y-2">
+                            <li class="space-y-2 px-5 py-4">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <p class="text-gray-900 whitespace-pre-line">{{ $report->description }}</p>
-                                        <div class="text-xs text-gray-500">
-                                            {{ $report->reporter->name }} · {{ $report->created_at->format('d.m.Y') }}
-                                            @if ($report->resolved_at) · erledigt {{ $report->resolved_at->format('d.m.Y') }}@if ($report->resolver) ({{ $report->resolver->name }})@endif @endif
-                                        </div>
-                                    </div>
-                                    <x-status-badge :status="$report->status" />
+                                    <p class="whitespace-pre-line">{{ $report->description }}</p>
+                                    <x-status-pill :status="$report->status" />
                                 </div>
+                                <p class="text-meta text-ink-secondary">
+                                    Gemeldet von {{ $report->reporter->name }} am <span class="tabular-nums">{{ $report->created_at->format('d.m.Y') }}</span>
+                                    @if ($report->resolved_at)
+                                        · erledigt am <span class="tabular-nums">{{ $report->resolved_at->format('d.m.Y') }}</span>@if ($report->resolver) von {{ $report->resolver->name }}@endif
+                                    @endif
+                                </p>
                                 @include('defects._status-actions')
                             </li>
                         @endforeach
                     </ul>
                 @endif
-            </section>
+            </x-panel>
 
-            {{-- Ausleih-Historie --}}
-            <section class="bg-white shadow-sm rounded-lg p-6 lg:col-span-3">
-                <h3 class="font-semibold text-gray-900 mb-4">Ausleih-Historie</h3>
-                @if ($loans->isEmpty())
-                    <p class="text-sm text-gray-600">Noch keine Ausleihen.</p>
+            <x-panel title="Verlauf" icon="history">
+                @if ($timeline->isEmpty())
+                    <p class="text-body text-ink-secondary">Noch keine Ausleihen, Defekte oder Prüfungen.</p>
                 @else
-                    <ul class="divide-y divide-gray-100 text-sm">
-                        @foreach ($loans as $loan)
-                            <li class="py-3 flex flex-wrap justify-between gap-2">
-                                <div>
-                                    <span class="text-gray-900">{{ $loan->user->name }}</span>
-                                    @if ($loan->purpose) <span class="text-gray-500">· {{ $loan->purpose }}</span>@endif
-                                    <div class="text-xs text-gray-500">
-                                        Angefragt {{ $loan->requested_at->format('d.m.Y') }}
-                                        @if ($loan->issued_at) · ausgegeben {{ $loan->issued_at->format('d.m.Y') }}@if ($loan->issuer) ({{ $loan->issuer->name }})@endif @endif
-                                        @if ($loan->returned_at) · zurück {{ $loan->returned_at->format('d.m.Y') }}@if ($loan->receiver) ({{ $loan->receiver->name }})@endif @endif
-                                    </div>
-                                    @if ($loan->return_notes)
-                                        <div class="text-xs text-gray-600 italic">„{{ $loan->return_notes }}“</div>
-                                    @endif
-                                </div>
-                                <span class="text-gray-500">{{ $loan->status->label() }}</span>
-                            </li>
+                    <ol>
+                        @foreach ($timeline as $event)
+                            <x-timeline-item :icon="$event['icon']" :tone="$event['tone']" :time="$event['at']" :relative="false" :last="$loop->last">
+                                {{ $event['title'] }}
+                                @if ($event['meta'])
+                                    <x-slot:meta>{{ $event['meta'] }}</x-slot:meta>
+                                @endif
+                            </x-timeline-item>
                         @endforeach
-                    </ul>
+                    </ol>
                 @endif
-            </section>
+            </x-panel>
+        </div>
+
+        {{-- Rechte Spalte --}}
+        <div class="space-y-6 lg:sticky lg:top-8">
+            <x-panel title="Aktionen" id="aktionen">
+                <div class="space-y-4">
+                    @if ($canRequest)
+                        <form method="POST" action="{{ route('loans.store', $device) }}" class="{{ $stickyBar }}" data-mobile-actions>
+                            @csrf
+                            <x-label for="purpose" value="Baustelle" hint="(optional)" class="sr-only lg:not-sr-only lg:mb-1.5" />
+                            <div class="flex gap-2 lg:flex-col">
+                                <x-input id="purpose" name="purpose" :value="old('purpose')" maxlength="255" placeholder="Baustelle (optional)" class="flex-1" />
+                                <x-button class="shrink-0 lg:w-full" icon="hand">Ausleihe anfragen</x-button>
+                            </div>
+                            <x-field-error class="mt-1.5" :messages="$errors->get('purpose')" />
+                        </form>
+                    @elseif ($canReturn)
+                        <form method="POST" action="{{ route('loans.request-return', $activeLoan) }}" class="{{ $stickyBar }}" data-mobile-actions>
+                            @csrf
+                            <x-button class="w-full" icon="undo">Rückgabe melden</x-button>
+                        </form>
+                    @elseif ($activeLoan)
+                        <p class="flex items-start gap-2 text-body text-ink-secondary">
+                            <x-icon name="info" size="16" class="mt-0.5 text-ink-muted" />
+                            @if ($activeLoan->status === App\Enums\LoanStatus::Angefragt)
+                                Angefragt von {{ $activeLoan->user->name }}. Das Lager gibt das Gerät aus.
+                            @elseif ($activeLoan->return_requested_at)
+                                Rückgabe gemeldet. Das Lager bestätigt die Rücknahme.
+                            @else
+                                Ausgeliehen an {{ $activeLoan->user->name }}.
+                            @endif
+                        </p>
+                    @elseif ($device->status !== App\Enums\DeviceStatus::Verfuegbar)
+                        <p class="flex items-start gap-2 text-body text-ink-secondary">
+                            <x-icon name="info" size="16" class="mt-0.5 text-ink-muted" />
+                            Ausleihe nicht möglich: {{ $device->status->label() }}.
+                        </p>
+                    @endif
+
+                    <x-inspection-warning :device="$device" />
+                    @if ($device->inspectionState() === 'due_soon')
+                        <p class="flex items-start gap-2 rounded-control bg-warning-soft px-3 py-2 text-meta text-warning">
+                            <x-icon name="calendar-clock" size="16" class="mt-px" />
+                            <span>Prüfung bald fällig am <span class="tabular-nums">{{ $device->next_inspection_due->format('d.m.Y') }}</span>.</span>
+                        </p>
+                    @endif
+
+                    @can('create', App\Models\DefectReport::class)
+                        <x-button type="button" variant="secondary" icon="triangle-alert" class="w-full"
+                            x-data x-on:click="$dispatch('open-modal', 'report-defect')">Defekt melden</x-button>
+                    @endcan
+                </div>
+            </x-panel>
+
+            <x-panel title="QR-Code" icon="qr-code">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-full max-w-[160px] [&>svg]:h-auto [&>svg]:w-full" role="img" aria-label="QR-Code für {{ $device->inventory_number }}">{!! $qrSvg !!}</div>
+                    <div class="mt-2 text-card tabular-nums">{{ $device->inventory_number }}</div>
+                    @can('create', App\Models\Device::class)
+                        <a href="{{ route('devices.labels', ['ids' => [$device->id]]) }}" target="_blank" class="mt-2 inline-flex items-center gap-1.5 text-body">
+                            <x-icon name="printer" size="16" /> Etikett drucken
+                        </a>
+                    @endcan
+                </div>
+            </x-panel>
         </div>
     </div>
+
+    @if ($hasMainAction)
+        {{-- Platz für die feste Aktionsleiste auf dem Smartphone --}}
+        <div class="h-24 lg:hidden" aria-hidden="true"></div>
+    @endif
+
+    {{-- Modals --}}
+    @can('create', App\Models\DefectReport::class)
+        <x-modal name="report-defect" title="Defekt melden" :show="$errors->defect->any()">
+            <form method="POST" action="{{ route('defects.store', $device) }}">
+                @csrf
+                <div class="space-y-4 px-5 py-4">
+                    <p class="text-body text-ink-secondary">
+                        Gerät <span class="font-medium tabular-nums text-ink">{{ $device->inventory_number }}</span> {{ $device->name }}
+                    </p>
+                    <div>
+                        <x-label for="description" value="Was ist defekt?" />
+                        <x-textarea id="description" name="description" rows="4" required minlength="5" maxlength="2000" class="mt-1.5"
+                            :aria-invalid="$errors->defect->has('description') ? 'true' : null">{{ old('description') }}</x-textarea>
+                        <x-field-error class="mt-1.5" :messages="$errors->defect->get('description')" />
+                    </div>
+                </div>
+                <div class="flex flex-col-reverse gap-2 border-t border-divider px-5 py-4 sm:flex-row sm:justify-end">
+                    <x-button type="button" variant="secondary" x-on:click="$dispatch('close-modal', 'report-defect')">Abbrechen</x-button>
+                    <x-button variant="danger">Defekt melden</x-button>
+                </div>
+            </form>
+        </x-modal>
+    @endcan
+
+    @can('delete', $device)
+        <x-modal name="delete-device" title="Gerät löschen">
+            <form method="POST" action="{{ route('devices.destroy', $device) }}">
+                @csrf
+                @method('DELETE')
+                <p class="px-5 py-4 text-body text-ink-secondary">
+                    Möchten Sie Gerät <span class="font-medium tabular-nums text-ink">{{ $device->inventory_number }}</span>
+                    <span class="font-medium text-ink">{{ $device->name }}</span> wirklich löschen? Der Verlauf bleibt erhalten.
+                </p>
+                <div class="flex flex-col-reverse gap-2 border-t border-divider px-5 py-4 sm:flex-row sm:justify-end">
+                    <x-button type="button" variant="secondary" x-on:click="$dispatch('close-modal', 'delete-device')">Abbrechen</x-button>
+                    <x-button variant="danger" icon="trash">Gerät löschen</x-button>
+                </div>
+            </form>
+        </x-modal>
+    @endcan
 </x-app-layout>

@@ -45,11 +45,11 @@ class DeviceCrudTest extends TestCase
         $this->actingAs($monteur)->get(route('devices.index'))
             ->assertOk()
             ->assertSee($device->inventory_number)
-            ->assertDontSee('Neues Gerät');
+            ->assertDontSee('Gerät anlegen');
 
         $this->actingAs($monteur)->get(route('devices.show', $device))
             ->assertOk()
-            ->assertDontSee('Bearbeiten');
+            ->assertDontSee('Gerät bearbeiten');
 
         $this->actingAs($monteur)->get(route('devices.create'))->assertForbidden();
         $this->actingAs($monteur)->post(route('devices.store'), $this->validPayload())->assertForbidden();

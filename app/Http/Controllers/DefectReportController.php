@@ -21,7 +21,7 @@ class DefectReportController extends Controller
     {
         Gate::authorize('viewAny', DefectReport::class);
 
-        $status = DefectStatus::tryFrom((string) $request->query('status'));
+        $status = DefectStatus::tryFrom($this->queryString($request, 'status'));
 
         $reports = DefectReport::query()
             ->with(['device.category', 'reporter', 'resolver'])
@@ -45,7 +45,7 @@ class DefectReportController extends Controller
 
         $this->defects->report($device, $request->user(), $request->validated('description'));
 
-        return back()->with('success', "Defekt an Gerät {$device->inventory_number} wurde gemeldet.");
+        return back()->with('success', "Defekt an Gerät {$device->inventory_number} gemeldet.");
     }
 
     public function updateStatus(UpdateDefectStatusRequest $request, DefectReport $defectReport): RedirectResponse
@@ -55,6 +55,12 @@ class DefectReportController extends Controller
         $status = DefectStatus::from($request->validated('status'));
         $this->defects->updateStatus($defectReport, $status, $request->user());
 
-        return back()->with('success', "Meldung #{$defectReport->id} ist jetzt „{$status->label()}“.");
+        $action = match ($status) {
+            DefectStatus::Erledigt => 'erledigt',
+            DefectStatus::InBearbeitung => 'in Bearbeitung genommen',
+            DefectStatus::Offen => 'wieder geöffnet',
+        };
+
+        return back()->with('success', "Meldung #{$defectReport->id} {$action}.");
     }
 }

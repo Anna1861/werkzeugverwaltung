@@ -7,17 +7,13 @@
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="{{ $target->value }}">
-                <x-action-button :variant="match ($target) {
-                    App\Enums\DefectStatus::Erledigt => 'success',
-                    App\Enums\DefectStatus::InBearbeitung => 'primary',
-                    default => 'secondary',
-                }">
+                <x-button size="sm" :variant="$target === App\Enums\DefectStatus::Erledigt ? 'primary' : 'secondary'">
                     {{ match ($target) {
-                        App\Enums\DefectStatus::Erledigt => 'Erledigt',
-                        App\Enums\DefectStatus::InBearbeitung => 'In Bearbeitung',
+                        App\Enums\DefectStatus::Erledigt => 'Erledigen',
+                        App\Enums\DefectStatus::InBearbeitung => 'In Bearbeitung nehmen',
                         App\Enums\DefectStatus::Offen => 'Wieder öffnen',
                     } }}
-                </x-action-button>
+                </x-button>
             </form>
         @endforeach
     </div>

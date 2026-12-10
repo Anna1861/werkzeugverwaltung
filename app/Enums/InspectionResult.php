@@ -16,13 +16,14 @@ enum InspectionResult: string
     }
 
     /**
-     * Tailwind-Klassen für Status-Badges.
+     * Farbton aus dem Design-System (success, primary, warning, danger, violet, neutral),
+     * den x-status-pill auf Pill-Hintergrund (soft), Text und Punkt abbildet.
      */
     public function color(): string
     {
         return match ($this) {
-            self::Bestanden => 'bg-green-100 text-green-800',
-            self::NichtBestanden => 'bg-red-100 text-red-800',
+            self::Bestanden => 'success',
+            self::NichtBestanden => 'danger',
         };
     }
 }

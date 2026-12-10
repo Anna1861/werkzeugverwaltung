@@ -25,7 +25,8 @@ class InspectionController extends Controller
     {
         Gate::authorize('viewAny', Inspection::class);
 
-        $tab = array_key_exists($request->query('tab'), self::TABS) ? $request->query('tab') : 'ueberfaellig';
+        $tab = $this->queryString($request, 'tab');
+        $tab = array_key_exists($tab, self::TABS) ? $tab : 'ueberfaellig';
 
         $devices = Device::inspectionWindow($tab)
             ->with(['category', 'activeLoan.user', 'latestInspection'])
@@ -56,7 +57,7 @@ class InspectionController extends Controller
 
         $message = $result === InspectionResult::Bestanden
             ? "Prüfung für {$device->inventory_number} erfasst. Nächste Prüfung: {$device->fresh()->next_inspection_due->format('d.m.Y')}."
-            : "Prüfung für {$device->inventory_number} nicht bestanden – Defektmeldung wurde angelegt.";
+            : "Prüfung für {$device->inventory_number} erfasst: nicht bestanden. Defektmeldung angelegt.";
 
         return back()->with('success', $message);
     }

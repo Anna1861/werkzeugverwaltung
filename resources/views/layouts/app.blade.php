@@ -2,50 +2,26 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
+    <body class="min-h-screen" x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
+        <a href="#inhalt" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:font-medium focus:shadow-overlay">
+            Zum Inhalt springen
+        </a>
 
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
+        @include('layouts.navigation')
 
-            <!-- Page Content -->
-            <main>
-                @if (session('success') || session('error'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                        @if (session('success'))
-                            <div role="status" class="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800">
-                                {{ session('success') }}
-                            </div>
-                        @endif
-                        @if (session('error'))
-                            <div role="alert" class="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-800">
-                                {{ session('error') }}
-                            </div>
-                        @endif
-                    </div>
-                @endif
-
+        <div class="lg:pl-sidebar" x-bind:inert="drawer">
+            <main id="inhalt" class="mx-auto max-w-7xl px-6 py-8 lg:px-10">
                 {{ $slot }}
             </main>
         </div>
+
+        <x-toast />
     </body>
 </html>

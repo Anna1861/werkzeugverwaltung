@@ -20,6 +20,20 @@ enum LoanStatus: string
     }
 
     /**
+     * Farbton aus dem Design-System (success, primary, warning, danger, violet, neutral),
+     * den x-status-pill auf Pill-Hintergrund (soft), Text und Punkt abbildet.
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Angefragt => 'warning',
+            self::Ausgegeben => 'primary',
+            self::Zurueckgegeben => 'success',
+            self::Abgelehnt => 'neutral',
+        };
+    }
+
+    /**
      * Status, die als aktive Ausleihe gelten (max. eine pro Gerät).
      *
      * @return list<self>

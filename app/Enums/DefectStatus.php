@@ -18,14 +18,15 @@ enum DefectStatus: string
     }
 
     /**
-     * Tailwind-Klassen für Status-Badges.
+     * Farbton aus dem Design-System (success, primary, warning, danger, violet, neutral),
+     * den x-status-pill auf Pill-Hintergrund (soft), Text und Punkt abbildet.
      */
     public function color(): string
     {
         return match ($this) {
-            self::Offen => 'bg-red-100 text-red-800',
-            self::InBearbeitung => 'bg-yellow-100 text-yellow-800',
-            self::Erledigt => 'bg-green-100 text-green-800',
+            self::Offen => 'danger',
+            self::InBearbeitung => 'warning',
+            self::Erledigt => 'success',
         };
     }
 

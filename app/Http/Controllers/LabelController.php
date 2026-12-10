@@ -19,9 +19,9 @@ class LabelController extends Controller
     public function __invoke(Request $request, QrCodeService $qr): View
     {
         $ids = array_filter(array_map('intval', (array) $request->query('ids', [])));
-        $search = trim((string) $request->query('search'));
-        $status = DeviceStatus::tryFrom((string) $request->query('status'));
-        $categoryId = $request->integer('category') ?: null;
+        $search = $this->queryString($request, 'search');
+        $status = DeviceStatus::tryFrom($this->queryString($request, 'status'));
+        $categoryId = (int) $this->queryString($request, 'category') ?: null;
 
         $devices = Device::query()
             ->when(

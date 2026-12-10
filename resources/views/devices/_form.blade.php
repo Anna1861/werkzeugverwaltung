@@ -62,7 +62,7 @@
         <input type="hidden" name="requires_inspection" value="0">
         <label for="requires_inspection" class="inline-flex min-h-10 cursor-pointer items-center gap-3">
             <input id="requires_inspection" name="requires_inspection" type="checkbox" value="1" x-model="inspection"
-                class="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                class="h-4 w-4 rounded border-ink-muted text-primary focus:ring-primary"
                 @checked(old('requires_inspection', $device->requires_inspection))>
             <span class="text-body text-ink">Prüfpflichtig nach DGUV V3</span>
         </label>

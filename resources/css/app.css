@@ -20,6 +20,46 @@
         @apply text-primary hover:text-primary-hover;
     }
 
+    /*
+     * @tailwindcss/forms: Basis-Styles auf unsere Tokens setzen
+     * (statt Standard gray-500 / blue-600 für Rahmen, Fokus, Placeholder, Pfeil).
+     */
+    [type='text'], input:where(:not([type])), [type='email'], [type='url'], [type='password'],
+    [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='search'],
+    [type='tel'], [type='time'], [type='week'], [multiple], textarea, select {
+        border-color: theme('colors.border');
+        border-radius: theme('borderRadius.control');
+    }
+
+    [type='text']:focus, input:where(:not([type])):focus, [type='email']:focus, [type='url']:focus,
+    [type='password']:focus, [type='number']:focus, [type='date']:focus, [type='datetime-local']:focus,
+    [type='month']:focus, [type='search']:focus, [type='tel']:focus, [type='time']:focus,
+    [type='week']:focus, [multiple]:focus, textarea:focus, select:focus {
+        --tw-ring-color: theme('colors.primary.DEFAULT');
+        border-color: theme('colors.primary.DEFAULT');
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: theme('colors.ink.muted');
+        opacity: 1;
+    }
+
+    select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%238A93A3' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    }
+
+    [type='checkbox'],
+    [type='radio'] {
+        color: theme('colors.primary.DEFAULT');
+        border-color: theme('colors.ink.muted');
+    }
+
+    [type='checkbox']:focus,
+    [type='radio']:focus {
+        --tw-ring-color: theme('colors.primary.DEFAULT');
+    }
+
     /* Sichtbarer Fokus: 2px primary mit Offset */
     :focus-visible {
         outline: 2px solid theme('colors.primary.DEFAULT');

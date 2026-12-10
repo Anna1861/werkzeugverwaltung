@@ -11,9 +11,9 @@ class CategorySeeder extends Seeder
         'Messgeräte',
         'Akkuwerkzeuge',
         'Elektrowerkzeuge',
-        'Leitern & Gerüste',
+        'Leitern und Gerüste',
         'Prüfgeräte',
-        'Kabel & Zubehör',
+        'Kabel und Zubehör',
     ];
 
     public function run(): void

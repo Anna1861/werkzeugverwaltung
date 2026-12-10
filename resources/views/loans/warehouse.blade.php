@@ -130,7 +130,7 @@
                                             @endif
                                         </div>
                                         <label class="flex min-h-10 items-center gap-3">
-                                            <input type="checkbox" name="defective" value="1" class="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                                            <input type="checkbox" name="defective" value="1" class="h-4 w-4 rounded border-ink-muted text-primary focus:ring-primary"
                                                 @checked($hasErrors && old('defective'))>
                                             <span class="text-body">Gerät ist defekt</span>
                                         </label>

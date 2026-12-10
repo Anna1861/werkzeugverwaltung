@@ -20,7 +20,7 @@
         </div>
 
         <label for="remember_me" class="inline-flex min-h-10 items-center gap-3">
-            <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-border text-primary focus:ring-primary">
+            <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-ink-muted text-primary focus:ring-primary">
             <span class="text-body">{{ __('Remember me') }}</span>
         </label>
 

@@ -5,8 +5,11 @@ und bei einer Weiterentwicklung gezielt angegangen werden können.
 
 ## Benutzer und Rechte
 
-- **Keine Benutzerverwaltung in der Oberfläche.** Benutzer werden nur per `php artisan app:create-user`
-  auf dem Server angelegt. Rolle ändern, sperren oder Passwort zurücksetzen ist nur per Konsole/Datenbank möglich.
+- **Standardpasswort ohne erzwungenen Wechsel.** Die Kundenbenutzer (`KundenBenutzerSeeder`) erhalten alle
+  das Passwort `Standard Passwort`. Beim ersten Login wird kein Passwortwechsel erzwungen. Alle Benutzer müssen
+  ihr Passwort **nach der Abnahme selbst im Profil ändern** (Profil → Passwort ändern).
+- **Keine Benutzerverwaltung in der Oberfläche.** Benutzer werden per Seeder oder `php artisan app:create-user`
+  auf dem Server angelegt; der Anmeldename ist danach nicht über die Oberfläche änderbar. Rolle ändern, sperren oder Passwort zurücksetzen ist nur per Konsole/Datenbank möglich.
 - **Kein Löschen von Benutzerkonten.** Die Breeze-Funktion wurde entfernt; wegen der Historie
   (Fremdschlüssel mit `RESTRICT`) wäre das Löschen ohnehin nicht möglich. Ausgeschiedene Mitarbeiter
   können derzeit nicht deaktiviert werden.

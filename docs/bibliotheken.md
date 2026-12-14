@@ -1,6 +1,6 @@
 # Liste der verwendeten Bibliotheken
 
-Stand: 10.12.2026. Versionen exakt aus `composer.lock` bzw. `package-lock.json`, Lizenzen aus
+Stand: 14.12.2026. Versionen exakt aus `composer.lock` bzw. `package-lock.json`, Lizenzen aus
 `composer licenses` bzw. `node_modules/<paket>/package.json`.
 
 ## 1. PHP (Composer)
@@ -42,7 +42,6 @@ Stand: 10.12.2026. Versionen exakt aus `composer.lock` bzw. `package-lock.json`,
 | alpinejs | 3.17.6 | MIT | Kleine Interaktionen: Modals, Drawer, Dropdowns, Toasts, Lade-Zustand der Buttons. |
 | tailwindcss | 3.4.19 | MIT | Utility-CSS mit den Design-Tokens aus `tailwind.config.js`. |
 | @tailwindcss/forms | 0.5.11 | MIT | Einheitliche Basis-Styles für Formularelemente. |
-| @tailwindcss/vite | 4.3.5 | MIT | Tailwind-4-Plugin für Vite; derzeit **nicht genutzt** (Build läuft über PostCSS mit Tailwind 3). |
 | postcss | 8.5.34 | MIT | CSS-Verarbeitung (Tailwind, Autoprefixer). |
 | autoprefixer | 10.7.1 | MIT | Ergänzt Browser-Präfixe im CSS. |
 | vite | 8.4.1 | MIT | Build-Tool und Dev-Server für CSS/JS. |
@@ -65,10 +64,13 @@ Stand: 10.12.2026. Versionen exakt aus `composer.lock` bzw. `package-lock.json`,
 | PostgreSQL | 17 auf dem Server (lokal 19.0 über Postgres.app) | PostgreSQL License | Freie, BSD-ähnliche Lizenz. |
 | Laravel Framework | 13.45.0 | MIT | siehe Tabelle Composer. |
 
+Entfernt am 14.12.2026: `@tailwindcss/vite` (Tailwind-4-Plugin, wurde in `vite.config.js` nicht genutzt;
+Tailwind 3 läuft über PostCSS).
+
 ## 4. Indirekte Abhängigkeiten
 
 - **Composer:** 114 Pakete insgesamt, davon 103 indirekt (ohne Dev-Pakete: 80 insgesamt, 77 indirekt).
-- **npm:** 178 installierte Pakete, davon 167 indirekt. `package-lock.json` führt 214 Einträge, weil
+- **npm:** 159 installierte Pakete, davon 149 indirekt. `package-lock.json` führt 185 Einträge, weil
   plattformspezifische optionale Pakete (z. B. Binärdateien für Linux/Windows) nur auf dem passenden System installiert werden.
 
 Vollständige Liste erzeugen:
@@ -94,7 +96,6 @@ Auffälligkeiten:
 | nette/schema 1.4.0, nette/utils 4.1.6 (indirekt über laravel/framework → league/commonmark → league/config) | BSD-3-Clause **oder** GPL-2.0 **oder** GPL-3.0 | Mehrfachlizenz: Wir nutzen die Pakete unter **BSD-3-Clause**, die GPL greift dadurch nicht. Unproblematisch. |
 | lightningcss 1.x (nur Build) | MPL-2.0 | Schwaches Copyleft auf Dateiebene, gilt nur bei Änderungen an lightningcss selbst. Nur Build-Werkzeug, nicht ausgeliefert. Unproblematisch. |
 | caniuse-lite (nur Build) | CC-BY-4.0 | Browserdaten für Autoprefixer, Namensnennung; nicht ausgeliefert. Unproblematisch. |
-| graceful-fs (nur Build) | BlueOak-1.0.0 | Permissiv. Unproblematisch. |
 | Geist Sans | OFL-1.1 | Erlaubt Einbettung in Webanwendungen; Schrift darf nicht einzeln verkauft werden. Unproblematisch. |
 | Lucide Icons | ISC | Permissiv, Copyright-Vermerk erforderlich. Empfehlung: Vermerk „Lucide Icons, ISC License, Copyright (c) Lucide Contributors 2022; Teile Copyright (c) Cole Bemis 2013–2022 (Feather, MIT)“ in den Kommentar von `icon.blade.php` bzw. in die Lizenzhinweise aufnehmen. |
 

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -29,6 +30,7 @@ class DemoSeeder extends Seeder
         foreach (self::USERS as [$name, $email, $role]) {
             User::factory()->create([
                 'name' => $name,
+                'username' => Str::before($email, '@'),
                 'email' => $email,
                 'role' => $role,
             ]);

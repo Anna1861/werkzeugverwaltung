@@ -42,6 +42,54 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_users_can_authenticate_using_their_username(): void
+    {
+        $user = User::factory()->create(['username' => 'max.mustermann']);
+
+        $response = $this->post('/login', [
+            'login' => 'Max.Mustermann',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_users_can_authenticate_using_email_in_login_field(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', ['login' => $user->email, 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_wrong_password_with_username_shows_error_on_login_field(): void
+    {
+        User::factory()->create(['username' => 'tim.gioh']);
+
+        $this->from('/login')->post('/login', ['login' => 'tim.gioh', 'password' => 'falsch'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('login');
+
+        $this->assertGuest();
+    }
+
+    public function test_username_and_email_share_one_rate_limit(): void
+    {
+        $user = User::factory()->create(['username' => 'sabine.schmidt']);
+
+        foreach (range(1, 5) as $i) {
+            $login = $i % 2 ? 'sabine.schmidt' : $user->email;
+            $this->post('/login', ['login' => $login, 'password' => 'falsch']);
+        }
+
+        $this->post('/login', ['login' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('login');
+
+        $this->assertGuest();
+    }
+
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();

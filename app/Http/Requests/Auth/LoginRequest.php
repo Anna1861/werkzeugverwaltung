@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,6 +22,16 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Feld "login" = Anmeldename oder E-Mail. Ältere Clients senden "email".
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('login') && $this->filled('email')) {
+            $this->merge(['login' => $this->input('email')]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -28,9 +39,30 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['login' => 'Anmeldename oder E-Mail'];
+    }
+
+    /**
+     * Spalte, gegen die geprüft wird: E-Mail bei "@", sonst Anmeldename.
+     */
+    private function loginField(): string
+    {
+        return str_contains($this->loginValue(), '@') ? 'email' : 'username';
+    }
+
+    private function loginValue(): string
+    {
+        return Str::lower(trim((string) $this->input('login')));
     }
 
     /**
@@ -42,11 +74,16 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = [
+            $this->loginField() => $this->loginValue(),
+            'password' => (string) $this->input('password'),
+        ];
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'login' => trans('auth.failed'),
             ]);
         }
 
@@ -69,7 +106,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'login' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -77,10 +114,15 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Drosselung je Konto und IP: Anmeldename und E-Mail desselben Benutzers teilen sich
+     * einen Zähler (sonst wären doppelt so viele Versuche möglich). Unbekannte Eingaben je Wert.
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $userId = User::where($this->loginField(), $this->loginValue())->value('id');
+
+        $subject = $userId ? 'user:'.$userId : $this->loginValue();
+
+        return Str::transliterate($subject.'|'.$this->ip());
     }
 }

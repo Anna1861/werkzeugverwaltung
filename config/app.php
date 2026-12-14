@@ -69,6 +69,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | IP-Adressen/Netze des Reverse Proxys (kommagetrennt) oder "*" für alle.
+    | Leer = keinem Proxy vertrauen. Wird in AppServiceProvider an die
+    | TrustProxies-Middleware übergeben (kompatibel mit config:cache).
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

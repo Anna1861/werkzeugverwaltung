@@ -29,6 +29,11 @@ class SecurityTest extends TestCase
         $this->get('/dashboard')->assertRedirect(route('login'));
     }
 
+    public function test_health_check_is_public(): void
+    {
+        $this->get('/up')->assertOk();
+    }
+
     public function test_all_application_routes_require_authentication(): void
     {
         $unprotected = collect(RouteFacade::getRoutes()->getRoutes())

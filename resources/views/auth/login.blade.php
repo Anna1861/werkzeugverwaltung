@@ -1,6 +1,6 @@
 <x-guest-layout>
     <h1 class="text-title">Anmelden</h1>
-    <p class="mb-6 mt-1 text-body text-ink-secondary">Melden Sie sich mit Ihrer E-Mail-Adresse an.</p>
+    <p class="mb-6 mt-1 text-body text-ink-secondary">Melden Sie sich mit Ihrem Anmeldenamen oder Ihrer E-Mail-Adresse an.</p>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -8,9 +8,11 @@
         @csrf
 
         <div>
-            <x-label for="email" :value="__('Email')" />
-            <x-input id="email" class="mt-1" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-field-error :messages="$errors->get('email')" class="mt-1" />
+            <x-label for="login" value="Anmeldename oder E-Mail" />
+            <x-input id="login" class="mt-1" type="text" name="login" :value="old('login')" required autofocus
+                autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="vorname.nachname"
+                :aria-invalid="$errors->has('login') ? 'true' : null" />
+            <x-field-error :messages="$errors->get('login')" class="mt-1" />
         </div>
 
         <div>

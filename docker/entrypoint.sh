@@ -11,6 +11,7 @@ fi
 # Datenbank-Migrationen nur im app-Container ausführen
 if [ "$RUN_MIGRATIONS" = "true" ]; then
   php artisan migrate --force
+  php artisan db:seed --force
 fi
 
 # Config-, Routen- und View-Caches für Produktion

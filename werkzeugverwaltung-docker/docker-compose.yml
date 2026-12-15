@@ -1,0 +1,76 @@
+# =============================================================================
+# Werkzeugverwaltung – Docker Compose
+# Start:  docker compose up -d --build
+# =============================================================================
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      retries: 10
+
+  # Webanwendung (Apache + PHP)
+  app:
+    build: .
+    image: werkzeugverwaltung:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RUN_MIGRATIONS: "true"
+    ports:
+      - "8080:80"
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Queue-Worker (verschickt die Mails)
+  worker:
+    image: werkzeugverwaltung:latest
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan queue:work --tries=3
+    user: www-data
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      - app
+
+  # Scheduler (tägliche Prüffristen-Erinnerung um 06:00)
+  scheduler:
+    image: werkzeugverwaltung:latest
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan schedule:work
+    user: www-data
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      - app
+
+  # Holt neue Commits von GitHub und baut die App neu
+  updater:
+    build: ./docker/updater
+    restart: unless-stopped
+    environment:
+      REPO_DIR: /opt/werkzeugverwaltung
+      BRANCH: main
+      INTERVAL: "120"
+      ONLY_OFF_HOURS: ${UPDATER_ONLY_OFF_HOURS:-false}
+      TZ: Europe/Berlin
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/werkzeugverwaltung:/opt/werkzeugverwaltung   # gleicher Pfad innen und außen!
+
+volumes:
+  pgdata:
+  storage:
